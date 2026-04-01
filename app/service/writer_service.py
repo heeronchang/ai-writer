@@ -18,5 +18,6 @@ def build_prompt(req: GenerateRequest):
 
 async def generate_article(req: GenerateRequest, request_id: str):
     prompt = build_prompt(req)
+    # TODO 多模型切换
     result = await call_llm_deepseek(prompt, request_id)
     return result

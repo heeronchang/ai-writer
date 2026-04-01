@@ -3,6 +3,7 @@ import time
 import logging
 from dotenv import load_dotenv
 from openai import OpenAI
+from app.schema.response import GenerateResponse
 
 load_dotenv()
 
@@ -37,18 +38,21 @@ async def call_llm_deepseek(prompt: str, request_id: str):
         content = response.choices[0].message.content
         reasoning = getattr(
             response.choices[0].message, "reasoning_content", None)
+        tokens = response.usage.total_tokens
 
         cost = time.time() - start_time
         usage = getattr(response, "usage", None)
         logging.info(
-            f"[LLM][{request_id}] reseponse cost={cost:.2f}s tokens={usage} "
+            f"[LLM][{request_id}] reseponse cost={cost:.2f}s usage={usage} "
             f"content={content[:100]}"
         )
 
-        return {
-            "content": content,
-            "reasoning": reasoning
-        }
+        return GenerateResponse(
+            content=content,
+            reasoning=reasoning,
+            tokens=tokens
+        )
+
     except Exception as e:
         cost = time.time() - start_time
         logging.info(

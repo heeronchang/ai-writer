@@ -25,8 +25,8 @@ def get_user(authorization: str = Header(...), db: Session = Depends(get_db)):
 async def generate(req: GenerateRequest,
                    user=Depends(get_user),
                    db: Session = Depends(get_db)):
-    # limit request
-    if not rate_limit(user.id):
+    # limit request rate
+    if not await rate_limit(user.id):
         raise HTTPException(429, "Too Many Requests")
 
     request_id = generate_request_id()

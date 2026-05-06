@@ -11,7 +11,7 @@ r = redis.Redis(
 )
 
 
-def rate_limit(user_id, limit=5, window=1):
+async def rate_limit(user_id, limit=5, window=1):
     key = f"rl:{user_id}"
     now = time.time()
     window_start = now - window
@@ -21,5 +21,5 @@ def rate_limit(user_id, limit=5, window=1):
     r.zadd(key, {str(now): now})  # 添加当前请求
     r.expire(key, window)  # 设置过期时间
 
-    count = r.zcard(key)  # 窗口内请求数
-    return count <= limit
+    count = await r.zcard(key)  # 窗口内请求数
+    return count <= limit 

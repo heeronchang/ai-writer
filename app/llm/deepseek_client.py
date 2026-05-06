@@ -28,11 +28,11 @@ async def call_llm_deepseek(prompt: str, request_id: str):
             {"role": "system", "content": "你是一个专业写作助手"},
             {"role": "user", "content": prompt}
         ]
-        response = client.chat.completions.create(
-            model=MODEL,
-            messages=messages,
+        response = client.chat.completions.create( # type: ignore[call-overload]
+            model=MODEL,# type: ignore[call-overload]
+            messages=messages,# type: ignore[call-overload]
             temperature=0.7,
-            stream=False
+            stream=False,
         )
 
         content = response.choices[0].message.content

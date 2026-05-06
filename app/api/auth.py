@@ -16,8 +16,8 @@ class UserRegister(BaseModel):
 
 @router.post("/register")
 def register(user: UserRegister, db: Session = Depends(get_db)):
-    user = User(username=user.username, password=hash_password(user.password))
-    db.add(user)
+    newUser = User(username=user.username, password=hash_password(user.password))
+    db.add(newUser)
     db.commit()
     return {"msg": "ok"}
 
@@ -29,15 +29,18 @@ class UserLogin(BaseModel):
 
 @router.post("/login")
 def login(userlogin: UserLogin, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.username == userlogin.username,
-                                 User.status == 1,
-                                 User.deleted_at.is_(None)
-                                 ).first()
+    user = (
+        db.query(User)
+        .filter_by(username=userlogin.username, status=1, deleted_at=None)
+        .first()
+    )
 
     logging.info(user)
 
     if not user or not verify_password(userlogin.password, user.password):
         return {"msg": "invalid"}
 
+    if user.id is None:
+        return {"msg": "invalid"}
     token = create_token(user.id)
     return {"msg": token}

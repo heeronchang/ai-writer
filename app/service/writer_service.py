@@ -1,4 +1,4 @@
-from app.llm.deepseek_client import call_llm_deepseek
+from app.llm.deepseek_client import call_llm_deepseek, call_llm_deepseek_stream
 from app.schema.request import GenerateRequest
 
 
@@ -20,4 +20,10 @@ async def generate_article(req: GenerateRequest, request_id: str):
     prompt = build_prompt(req)
     # TODO 多模型切换
     result = await call_llm_deepseek(prompt, request_id)
+    return result
+
+
+async def generate_article_stream(req: GenerateRequest, request_id: str):
+    prompt = build_prompt(req)
+    result = await call_llm_deepseek_stream(prompt, request_id)
     return result

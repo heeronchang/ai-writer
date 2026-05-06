@@ -35,4 +35,5 @@ class Response(BaseModel, Generic[T]):
 class GenerateResponse(BaseModel):
     content: str
     reasoning: Optional[str] = None
-    tokens: int
+    tokens: Optional[int] = 0
+    done: Optional[bool] = True

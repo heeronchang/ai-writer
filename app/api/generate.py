@@ -1,10 +1,13 @@
 from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.user import User
 from app.schema.request import GenerateRequest
 from app.schema.response import Response, GenerateResponse
-from app.service.writer_service import generate_article
+from app.service.writer_service import (
+    generate_article, generate_article_stream
+)
 from app.service.billing_service import (
     calculate_cost, deduct_balance, save_usage
 )
@@ -38,3 +41,27 @@ async def generate(req: GenerateRequest,
     save_usage(user.id, tokens, cost, db)
 
     return Response[GenerateResponse].success(data=content)
+
+
+@router.post("/generate/bystream")
+async def generate_bystream(
+    req: GenerateRequest,
+    user=Depends(get_user),
+    db: Session = Depends(get_db)
+):
+    # limit request
+    if not rate_limit(user.id):
+        raise HTTPException(429, "Too Many Requests")
+
+    # TODO tokens cost
+
+    request_id = generate_request_id()
+    return StreamingResponse(
+        generate_article_stream(req, request_id),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no"  # 禁用 nginx 缓冲
+        }
+    )

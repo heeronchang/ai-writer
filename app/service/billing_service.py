@@ -2,7 +2,7 @@ from app.core.config import settings
 from app.models.usage import UsageRecord
 
 
-def calculate_cost(tokens: int):
+def calculate_cost(tokens: int = 0):
     return int(tokens) / 1000 * settings.PRICE_PER_1K
 
 

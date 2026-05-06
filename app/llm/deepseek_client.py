@@ -73,8 +73,8 @@ async def call_llm_deepseek_stream(prompt: str, request_id: str):
             {"role": "user", "content": prompt}
         ]
         response = client.chat.completions.create(
-            model=MODEL,
-            messages=messages,
+            model=MODEL, # type: ignore[call-overload]
+            messages=messages, # type: ignore[call-overload]
             temperature=0.7,
             stream=True
         )

@@ -36,7 +36,7 @@ async def generate(req: GenerateRequest,
     content = await generate_article(req, request_id)
     tokens = content.tokens
 
-    cost = calculate_cost(tokens)
+    cost = calculate_cost(tokens or 0)
     deduct_balance(user, cost, db)
     save_usage(user.id, tokens, cost, db)
 
@@ -57,7 +57,7 @@ async def generate_bystream(
 
     request_id = generate_request_id()
     return StreamingResponse(
-        generate_article_stream(req, request_id),
+        await generate_article_stream(req, request_id),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
